@@ -73,11 +73,11 @@ namespace antonov
     {
       return false;
     }
-    if (cols != 0 && rows > capacity / col_count)
+    if (cols != 0 && rows > capacity / cols)
     {
       return false;
     }
-    count = row_count * col_count;
+    count = rows * cols;
     return true;
   }
 
@@ -169,16 +169,14 @@ namespace antonov
     return output.good();
   }
 
-  int processLoaded(std::istream &input, std::ostream &output, int *const data, int rows, int cols, std::size_t count)
+  int processLoaded(std::istream &input, std::ostream &output, int *const data, std::size_t rows, std::size_t cols, std::size_t count)
   {
     if (!readElements(input, data, count))
     {
       std::cerr << "Error: invalid matrix\n";
       return status_bad_data;
     }
-    const std::size_t row_count = static_cast< std::size_t >(rows);
-    const std::size_t col_count = static_cast< std::size_t >(cols);
-    if (!writeResults(output, data, row_count, col_count))
+    if (!writeResults(output, data, rows, cols))
     {
       std::cerr << "Error: cannot write output file\n";
       return status_bad_data;
@@ -217,12 +215,12 @@ int main(int argc, char *const *const argv)
     return antonov::status_bad_usage;
   }
 
-  int rows = 0;
-  int cols = 0;
+  std::size_t rows = 0;
+  std::size_t cols = 0;
   std::size_t count = 0;
   const std::size_t capacity = (mode == antonov::fixed_storage)
-      ? static_cast< std::size_t >(antonov::max_fixed_elements)
-      : static_cast< std::size_t >(std::numeric_limits< int >::max());
+      ? antonov::max_fixed_elements
+      : std::numeric_limits< std::size_t >::max();
   if (!antonov::readShape(input, rows, cols, count, capacity))
   {
     std::cerr << "Error: invalid matrix\n";
