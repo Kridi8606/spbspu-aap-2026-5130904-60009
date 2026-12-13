@@ -66,20 +66,20 @@ namespace antonov
   bool readShape(std::istream &input, std::size_t &rows, std::size_t &cols, std::size_t &count, std::size_t capacity)
   {
     long long input_rows = 0;
-	long long input_cols = 0;
+    long long input_cols = 0;
 
-	if (!(input >> input_rows >> input_cols))
-	{
-	  return false;
-	}
+    if (!(input >> input_rows >> input_cols))
+    {
+      return false;
+    }
 
-	if (input_rows < 0 || input_cols < 0)
-	{
-	  return false;
-	}
+    if (input_rows < 0 || input_cols < 0)
+    {
+      return false;
+    }
 
-	rows = static_cast<std::size_t>(input_rows);
-	cols = static_cast<std::size_t>(input_cols);
+    rows = static_cast<std::size_t>(input_rows);
+    cols = static_cast<std::size_t>(input_cols);
 
     if (cols != 0 && rows > capacity / cols)
     {
