@@ -16,9 +16,10 @@ namespace antonov
 
     double getArea() const noexcept override;
     rectangle_t getFrameRect() const noexcept override;
+    void scale(double factor) override;
+    Shape *clone() const override;
     void move(point_t center) noexcept override;
     void move(double dx, double dy) noexcept override;
-    void scale(double factor) override;
 
   private:
     point_t first_;
