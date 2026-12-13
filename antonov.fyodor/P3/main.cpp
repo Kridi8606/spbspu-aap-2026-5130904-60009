@@ -65,14 +65,22 @@ namespace antonov
 
   bool readShape(std::istream &input, std::size_t &rows, std::size_t &cols, std::size_t &count, std::size_t capacity)
   {
-    if (!(input >> rows >> cols))
-    {
-      return false;
-    }
-    if (rows < 0 || cols < 0)
-    {
-      return false;
-    }
+    long long input_rows = 0;
+	long long input_cols = 0;
+
+	if (!(input >> input_rows >> input_cols))
+	{
+	  return false;
+	}
+
+	if (input_rows < 0 || input_cols < 0)
+	{
+	  return false;
+	}
+
+	rows = static_cast<std::size_t>(input_rows);
+	cols = static_cast<std::size_t>(input_cols);
+
     if (cols != 0 && rows > capacity / cols)
     {
       return false;
@@ -219,8 +227,8 @@ int main(int argc, char *const *const argv)
   std::size_t cols = 0;
   std::size_t count = 0;
   const std::size_t capacity = (mode == antonov::fixed_storage)
-      ? antonov::max_fixed_elements
-      : std::numeric_limits< std::size_t >::max();
+    ? static_cast<std::size_t>(antonov::max_fixed_elements)
+    : std::numeric_limits< std::size_t >::max();
   if (!antonov::readShape(input, rows, cols, count, capacity))
   {
     std::cerr << "Error: invalid matrix\n";
