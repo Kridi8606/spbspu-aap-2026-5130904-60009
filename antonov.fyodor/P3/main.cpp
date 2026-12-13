@@ -63,7 +63,7 @@ namespace antonov
     return static_cast< bool >(input >> value);
   }
 
-  bool readShape(std::istream &input, int &rows, int &cols, int &count, int capacity)
+  bool readShape(std::istream &input, std::size_t &rows, std::size_t &cols, std::size_t &count, std::size_t capacity)
   {
     if (!(input >> rows >> cols))
     {
@@ -73,19 +73,19 @@ namespace antonov
     {
       return false;
     }
-    if (cols != 0 && rows > capacity / cols)
+    if (cols != 0 && rows > capacity / col_count)
     {
       return false;
     }
-    count = rows * cols;
+    count = row_count * col_count;
     return true;
   }
 
-  bool readElements(std::istream &input, int *const data, int count)
+  bool readElements(std::istream &input, int *const data, std::size_t count)
   {
-    for (int index = 0; index < count; ++index)
+    for (std::size_t index = 0; index < count; ++index)
     {
-      if (!readValue(input, data[static_cast< std::size_t >(index)]))
+      if (!readValue(input, data[index]))
       {
         return false;
       }
@@ -93,23 +93,21 @@ namespace antonov
     return endOfMatrix(input);
   }
 
-  int elementAt(const int *const data, int cols, int row, int col)
+  int elementAt(const int *const data, std::size_t cols, std::size_t row, std::size_t col)
   {
-    const std::size_t index
-        = static_cast< std::size_t >(row) * static_cast< std::size_t >(cols) + static_cast< std::size_t >(col);
-    return data[index];
+    return data[row * cols + col];
   }
 
-  bool isLowerTriangular(const int *const data, int rows, int cols)
+  bool isLowerTriangular(const int *const data, std::size_t rows, std::size_t cols)
   {
-    const int side = (rows < cols) ? rows : cols;
+    const std::size_t side = (rows < cols) ? rows : cols;
     if (side == 0)
     {
       return false;
     }
-    for (int row = 0; row < side; ++row)
+    for (std::size_t row = 0; row < side; ++row)
     {
-      for (int col = row + 1; col < side; ++col)
+      for (std::size_t col = row + 1; col < side; ++col)
       {
         if (elementAt(data, cols, row, col) != 0)
         {
@@ -120,17 +118,17 @@ namespace antonov
     return true;
   }
 
-  int countSaddlePoints(const int *const data, int rows, int cols)
+  int countSaddlePoints(const int *const data, std::size_t rows, std::size_t cols)
   {
     if (rows == 0 || cols == 0)
     {
       return 0;
     }
     int count = 0;
-    for (int row = 0; row < rows; ++row)
+    for (std::size_t row = 0; row < rows; ++row)
     {
       int row_min = elementAt(data, cols, row, 0);
-      for (int col = 1; col < cols; ++col)
+      for (std::size_t col = 1; col < cols; ++col)
       {
         const int value = elementAt(data, cols, row, col);
         if (value < row_min)
@@ -138,7 +136,7 @@ namespace antonov
           row_min = value;
         }
       }
-      for (int col = 0; col < cols; ++col)
+      for (std::size_t col = 0; col < cols; ++col)
       {
         const int value = elementAt(data, cols, row, col);
         if (value != row_min)
@@ -146,7 +144,7 @@ namespace antonov
           continue;
         }
         int col_max = elementAt(data, cols, 0, col);
-        for (int other = 1; other < rows; ++other)
+        for (std::size_t other = 1; other < rows; ++other)
         {
           const int candidate = elementAt(data, cols, other, col);
           if (candidate > col_max)
@@ -163,7 +161,7 @@ namespace antonov
     return count;
   }
 
-  bool writeResults(std::ostream &output, const int *const data, int rows, int cols)
+  bool writeResults(std::ostream &output, const int *const data, std::size_t rows, std::size_t cols)
   {
     output << std::boolalpha << isLowerTriangular(data, rows, cols) << '\n';
     output << countSaddlePoints(data, rows, cols) << '\n';
@@ -171,14 +169,16 @@ namespace antonov
     return output.good();
   }
 
-  int processLoaded(std::istream &input, std::ostream &output, int *const data, int rows, int cols, int count)
+  int processLoaded(std::istream &input, std::ostream &output, int *const data, int rows, int cols, std::size_t count)
   {
     if (!readElements(input, data, count))
     {
       std::cerr << "Error: invalid matrix\n";
       return status_bad_data;
     }
-    if (!writeResults(output, data, rows, cols))
+    const std::size_t row_count = static_cast< std::size_t >(rows);
+    const std::size_t col_count = static_cast< std::size_t >(cols);
+    if (!writeResults(output, data, row_count, col_count))
     {
       std::cerr << "Error: cannot write output file\n";
       return status_bad_data;
@@ -219,9 +219,10 @@ int main(int argc, char *const *const argv)
 
   int rows = 0;
   int cols = 0;
-  int count = 0;
-  const int capacity
-      = (mode == antonov::fixed_storage) ? antonov::max_fixed_elements : std::numeric_limits< int >::max();
+  std::size_t count = 0;
+  const std::size_t capacity = (mode == antonov::fixed_storage)
+      ? static_cast< std::size_t >(antonov::max_fixed_elements)
+      : static_cast< std::size_t >(std::numeric_limits< int >::max());
   if (!antonov::readShape(input, rows, cols, count, capacity))
   {
     std::cerr << "Error: invalid matrix\n";
@@ -239,7 +240,7 @@ int main(int argc, char *const *const argv)
   {
     if (count > 0)
     {
-      data = new int[static_cast< std::size_t >(count)];
+      data = new int[count];
     }
   }
   catch (const std::bad_alloc &)
