@@ -102,3 +102,8 @@ void antonov::Triangle::scale(const double factor)
   second_ = scalePoint(second_, center, factor);
   third_ = scalePoint(third_, center, factor);
 }
+
+antonov::Shape *antonov::Triangle::clone() const
+{
+  return new Triangle(*this);
+}

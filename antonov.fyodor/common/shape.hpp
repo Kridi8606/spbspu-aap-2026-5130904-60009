@@ -16,6 +16,7 @@ namespace antonov
     virtual void move(point_t center) noexcept;
     virtual void move(double dx, double dy) noexcept;
     virtual void scale(double factor) = 0;
+    virtual Shape *clone() const = 0;
 
     point_t getCenter() const noexcept;
 
