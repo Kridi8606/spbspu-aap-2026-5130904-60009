@@ -4,7 +4,6 @@
 #include <limits>
 #include <new>
 
-
 namespace antonov {
 
   enum StorageMode { fixed_storage = 1, dynamic_storage = 2 };
@@ -207,3 +206,5 @@ namespace antonov {
     delete[] data;
     return code;
   }
+
+}
