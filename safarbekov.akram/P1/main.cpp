@@ -1,113 +1,150 @@
 #include <iostream>
+#include <cstddef>
 #include <limits>
 
 namespace safarbekov
 {
-  const int exit_ok = 0;
-  const int exit_invalid_input = 1;
-  const int exit_cannot_calculate = 2;
+  constexpr int exit_success = 0;
+  constexpr int exit_invalid_sequence = 1;
+  constexpr int exit_incalculable = 2;
 
-  using counter_t = unsigned long long;
-  const counter_t counter_max = std::numeric_limits< counter_t >::max();
+  constexpr std::size_t counter_max = std::numeric_limits< std::size_t >::max();
 
-  bool increment(counter_t & value)
+  class AfterMaxCounter
   {
-    if (value == counter_max)
-    {
-      return false;
-    }
-    ++value;
-    return true;
+  public:
+    void operator()(int next);
+    std::size_t operator()() const;
+    bool canCalculate() const;
+
+  private:
+    int max_ = 0;
+    bool has_max_ = false;
+    bool overflow_ = false;
+    std::size_t count_after_ = 0;
+  };
+
+  class GreaterLessCounter
+  {
+  public:
+    void operator()(int next);
+    std::size_t operator()() const;
+    bool canCalculate() const;
+
+  private:
+    int previous_;
+    int current_;
+    bool has_previous_ = false;
+    bool has_current_ = false;
+    std::size_t count_greater_less_ = 0;
+    bool overflow_ = false;
+  };
+
+  int processSequence(std::istream& in, std::ostream& out, std::ostream& err);
+}
+
+void safarbekov::AfterMaxCounter::operator()(const int next)
+{
+  if (!has_max_ || next > max_)
+  {
+    max_ = next;
+    count_after_ = 0;
+    has_max_ = true;
+    overflow_ = false;
   }
 
-  int run()
+  else if (count_after_ == counter_max)
   {
-    counter_t grt_lss = 0;
-    bool grt_lss_overflow = false;
+    overflow_ = true;
+  }
 
-    counter_t aft_max = 0;
-    bool aft_max_overflow = false;
-    bool has_elements = false;
-    int max_value = 0;
+  else
+  {
+    ++count_after_;
+  }
+}
 
-    int prev = 0;
-    int prev_prev = 0;
-    bool has_prev = false;
-    bool has_prev_prev = false;
+std::size_t safarbekov::AfterMaxCounter::operator()() const
+{
+  return count_after_;
+}
 
-    bool terminated = false;
-    int current = 0;
+bool safarbekov::AfterMaxCounter::canCalculate() const
+{
+  return has_max_ && !overflow_;
+}
 
-    while (std::cin >> current)
+void safarbekov::GreaterLessCounter::operator()(const int next)
+{
+  if (has_previous_ && previous_ > current_ && current_ > next)
+  {
+    if (count_greater_less_ == counter_max)
     {
-      if (current == 0)
-      {
-        terminated = true;
-        break;
-      }
-
-      if (has_prev_prev && prev_prev > prev && prev > current)
-      {
-        if (!increment(grt_lss))
-        {
-          grt_lss_overflow = true;
-        }
-      }
-
-      if (!has_elements || current > max_value)
-      {
-        max_value = current;
-        aft_max = 0;
-        aft_max_overflow = false;
-        has_elements = true;
-      }
-      else
-      {
-        if (!increment(aft_max))
-        {
-          aft_max_overflow = true;
-        }
-      }
-
-      prev_prev = prev;
-      has_prev_prev = has_prev;
-      prev = current;
-      has_prev = true;
-    }
-
-    if (!terminated)
-    {
-      std::cerr << "Error: input is not a valid sequence\n";
-      return exit_invalid_input;
-    }
-
-    int result = exit_ok;
-
-    if (grt_lss_overflow)
-    {
-      std::cerr << "Error: cannot calculate GRT-LSS\n";
-      result = exit_cannot_calculate;
+      overflow_ = true;
     }
     else
     {
-      std::cout << grt_lss << '\n';
+      ++count_greater_less_;
     }
-
-    if (!has_elements || aft_max_overflow)
-    {
-      std::cerr << "Error: cannot calculate AFT-MAX\n";
-      result = exit_cannot_calculate;
-    }
-    else
-    {
-      std::cout << aft_max << '\n';
-    }
-
-    return result;
   }
+
+  if (has_current_)
+  {
+    previous_ = current_;
+    has_previous_ = true;
+  }
+
+  current_ = next;
+  has_current_ = true;
+}
+
+std::size_t safarbekov::GreaterLessCounter::operator()() const
+{
+  return count_greater_less_;
+}
+
+bool safarbekov::GreaterLessCounter::canCalculate() const
+{
+  return !overflow_;
+}
+
+int safarbekov::processSequence(std::istream& in, std::ostream& out, std::ostream& err)
+{
+  AfterMaxCounter after_max;
+  GreaterLessCounter greater_less;
+  int number = 0;
+
+  while (in >> number && number != 0)
+  {
+    after_max(number);
+    greater_less(number);
+  }
+
+  if (!in)
+  {
+    err << "Bad input" << std::endl;
+    return exit_invalid_sequence;
+  }
+
+  if (!after_max.canCalculate())
+  {
+    err << "cannot calculate AFTER MAX" << std::endl;
+    return exit_incalculable;
+  }
+
+  if (!greater_less.canCalculate())
+  {
+    err << "cannot calculate GREATER LESS" << std::endl;
+    return exit_incalculable;
+  }
+
+  out << after_max() << std::endl;
+  out << greater_less() << std::endl;
+  return exit_success;
 }
 
 int main()
 {
-  return safarbekov::run();
+  return safarbekov::processSequence(std::cin, std::cout, std::cerr);
 }
+
