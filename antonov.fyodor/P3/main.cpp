@@ -150,61 +150,60 @@ namespace antonov {
     }
     return status_ok;
   }
+}
 
-  int main(int argc, char *const *const argv)
-  {
-    if (argc != antonov::required_argc) {
-      std::cerr << "Error: invalid arguments\n";
-      return antonov::status_bad_usage;
-    }
-
-    antonov::StorageMode mode = antonov::fixed_storage;
-    if (!antonov::parseMode(argv[antonov::arg_mode], mode)) {
-      std::cerr << "Error: invalid arguments\n";
-      return antonov::status_bad_usage;
-    }
-
-    std::ifstream input{argv[antonov::arg_input]};
-    if (!input) {
-      std::cerr << "Error: cannot open input file\n";
-      return antonov::status_bad_usage;
-    }
-
-    std::ofstream output{argv[antonov::arg_output], std::ios::out | std::ios::binary};
-    if (!output) {
-      std::cerr << "Error: cannot open output file\n";
-      return antonov::status_bad_usage;
-    }
-
-    std::size_t rows = 0;
-    std::size_t cols = 0;
-    std::size_t count = 0;
-    const std::size_t capacity = (mode == antonov::fixed_storage)
-        ? static_cast< std::size_t >(antonov::max_fixed_elements)
-        : std::numeric_limits< std::size_t >::max();
-    if (!antonov::readShape(input, rows, cols, count, capacity)) {
-      std::cerr << "Error: invalid matrix\n";
-      return antonov::status_bad_data;
-    }
-
-    if (mode == antonov::fixed_storage) {
-      int data[antonov::max_fixed_elements] = {};
-      return antonov::processLoaded(input, output, data, rows, cols, count);
-    }
-
-    int *data = nullptr;
-    try {
-      if (count > 0) {
-        data = new int[count];
-      }
-    } catch (const std::bad_alloc &) {
-      std::cerr << "Error: invalid matrix\n";
-      return antonov::status_bad_data;
-    }
-
-    const int code = antonov::processLoaded(input, output, data, rows, cols, count);
-    delete[] data;
-    return code;
+int main(int argc, char *const *const argv)
+{
+  if (argc != antonov::required_argc) {
+    std::cerr << "Error: invalid arguments\n";
+    return antonov::status_bad_usage;
   }
 
+  antonov::StorageMode mode = antonov::fixed_storage;
+  if (!antonov::parseMode(argv[antonov::arg_mode], mode)) {
+    std::cerr << "Error: invalid arguments\n";
+    return antonov::status_bad_usage;
+  }
+
+  std::ifstream input{argv[antonov::arg_input]};
+  if (!input) {
+    std::cerr << "Error: cannot open input file\n";
+    return antonov::status_bad_usage;
+  }
+
+  std::ofstream output{argv[antonov::arg_output], std::ios::out | std::ios::binary};
+  if (!output) {
+    std::cerr << "Error: cannot open output file\n";
+    return antonov::status_bad_usage;
+  }
+
+  std::size_t rows = 0;
+  std::size_t cols = 0;
+  std::size_t count = 0;
+  const std::size_t capacity = (mode == antonov::fixed_storage)
+      ? static_cast< std::size_t >(antonov::max_fixed_elements)
+      : std::numeric_limits< std::size_t >::max();
+  if (!antonov::readShape(input, rows, cols, count, capacity)) {
+    std::cerr << "Error: invalid matrix\n";
+    return antonov::status_bad_data;
+  }
+
+  if (mode == antonov::fixed_storage) {
+    int data[antonov::max_fixed_elements] = {};
+    return antonov::processLoaded(input, output, data, rows, cols, count);
+  }
+
+  int *data = nullptr;
+  try {
+    if (count > 0) {
+      data = new int[count];
+    }
+  } catch (const std::bad_alloc &) {
+    std::cerr << "Error: invalid matrix\n";
+    return antonov::status_bad_data;
+  }
+
+  const int code = antonov::processLoaded(input, output, data, rows, cols, count);
+  delete[] data;
+  return code;
 }
