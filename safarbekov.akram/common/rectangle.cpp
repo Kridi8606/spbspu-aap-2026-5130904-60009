@@ -42,3 +42,8 @@ void safarbekov::Rectangle::scale(double factor)
   validation::checkFrame(scaled);
   rect_ = scaled;
 }
+
+safarbekov::Shape* safarbekov::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

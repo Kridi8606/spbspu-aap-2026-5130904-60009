@@ -68,3 +68,8 @@ void antonov::Rectangle::scale(const double factor)
   width_ *= factor;
   height_ *= factor;
 }
+
+antonov::Shape *antonov::Rectangle::clone() const
+{
+  return new Rectangle(*this);
+}

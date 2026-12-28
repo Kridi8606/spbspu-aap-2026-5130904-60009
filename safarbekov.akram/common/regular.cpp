@@ -76,6 +76,11 @@ void safarbekov::Regular::scale(double factor)
   *this = scaled;
 }
 
+safarbekov::Shape* safarbekov::Regular::clone() const
+{
+  return new Regular(*this);
+}
+
 void safarbekov::Regular::checkState() const
 {
   validation::checkVertexCount(n_);

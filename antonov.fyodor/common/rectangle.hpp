@@ -18,6 +18,7 @@ namespace antonov
     double getArea() const noexcept override;
     rectangle_t getFrameRect() const noexcept override;
     void scale(double factor) override;
+    Shape *clone() const override;
 
   private:
     double width_;

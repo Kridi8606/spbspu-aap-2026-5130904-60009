@@ -87,6 +87,11 @@ void safarbekov::Complexquad::scale(double factor)
   *this = scaled;
 }
 
+safarbekov::Shape* safarbekov::Complexquad::clone() const
+{
+  return new Complexquad(*this);
+}
+
 void safarbekov::Complexquad::checkState() const
 {
   for (std::size_t i = 0; i < 4; ++i)

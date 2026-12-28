@@ -64,3 +64,8 @@ void antonov::Diamond::scale(const double factor)
   horizontal_diagonal_ *= factor;
   vertical_diagonal_ *= factor;
 }
+
+antonov::Shape *antonov::Diamond::clone() const
+{
+  return new Diamond(*this);
+}
